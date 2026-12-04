@@ -703,6 +703,7 @@
   </style>
   <script src="https://api-qubira.onrender.com/api/public/areas.js" defer></script>
   <script src="https://api-qubira.onrender.com/api/public/flujo-proyecto.js?v=20261120" defer></script>
+  <script src="https://api-qubira.onrender.com/api/public/bandeja.js?v=20261203l" defer></script>
   <link rel="stylesheet" href="./sidebar.css?v=3">
 </head>
 <body>
@@ -729,6 +730,9 @@
     </div>
     <div class="nav-item" data-page="calendario" data-filter="" onclick="navigate('calendario')">
       <i class="fas fa-calendar-alt fa-fw"></i> Calendario
+    </div>
+    <div class="nav-item" data-page="pendientes" data-filter="" onclick="navigate('pendientes')">
+      <i class="fas fa-inbox fa-fw"></i> Pendientes
     </div>
     <div class="nav-item" data-page="flujo" data-filter="" onclick="navigate('flujo')">
       <i class="fas fa-route fa-fw"></i> Flujo de proyectos
@@ -839,6 +843,7 @@
     </div>
 
     <!-- ═══════════════ CALENDARIO ═══════════════ -->
+    <div class="page" id="page-pendientes"><div id="ocos-pendientes"></div></div>
     <div class="page" id="page-flujo"><div class="card" style="padding:20px"><div id="flujo-proyectos"></div></div></div>
 
     <div class="page" id="page-calendario">
@@ -1631,6 +1636,7 @@ function fmtShort(iso) {
 const PAGE_META = {
   dashboard:    { title:'Dashboard',          sub:'Resumen general del centro de operaciones y servicios' },
   nuevo:        { title:'Nuevo Caso',         sub:'Registra un nuevo reporte de avería'    },
+  pendientes:   { title:'Pendientes',         sub:'Documentos que te toca revisar o aprobar como OCOS' },
   calendario:   { title:'Calendario',         sub:'Reuniones de OCOS e interconexión con otras áreas' },
   flujo:        { title:'Flujo de proyectos', sub:'Entrega de proyectos con acta de conformidad y postventa' },
   casos:        { title:'Gestión de Casos',   sub:'Visualiza y administra todos los reportes' },
@@ -1640,6 +1646,15 @@ const PAGE_META = {
   ip:           { title:'IP',                 sub:'Observación, bloqueo y autorización de direcciones IP' },
   visitas:      { title:'Visitas',            sub:'Cómo interactúan los visitantes con el sitio público de QUBIRA' }
 };
+
+/* Pendientes: documentos del registro en los que le toca actuar a OCOS (bandeja compartida de la API) */
+function montarPendientesOCOS() {
+  const c = document.getElementById('ocos-pendientes');
+  const dibujar = () => window.qbBandeja.render(c, { token: () => localStorage.getItem('qs_token') });
+  if (window.qbBandeja) return dibujar();
+  c.textContent = 'Cargando tus pendientes…';
+  document.addEventListener('qb-bandeja-lista', dibujar, { once: true });
+}
 
 /* Flujo de proyectos: OCOS registra la entrega con el acta de conformidad */
 function montarFlujoOCOS() {
@@ -1664,6 +1679,7 @@ function navigate(page, filter) {
   if (page === 'reportes')  renderReportes();
   if (page === 'calendario') calRender();
   if (page === 'flujo') montarFlujoOCOS();
+  if (page === 'pendientes') montarPendientesOCOS();
   if (page === 'auditoria') audRender();
   if (page === 'ip') ipRender();
   if (page === 'visitas') visRender();
