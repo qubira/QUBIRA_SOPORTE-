@@ -1677,7 +1677,7 @@ function navigate(page, filter) {
   if (page === 'casos')     { syncFiltersFromNav(); renderCases(); }
   if (page === 'nuevo')     resetForm();
   if (page === 'reportes')  renderReportes();
-  if (page === 'calendario') calRender();
+  if (page === 'calendario') { calMode = 'mine'; calRender(); }
   if (page === 'flujo') montarFlujoOCOS();
   if (page === 'pendientes') montarPendientesOCOS();
   if (page === 'auditoria') audRender();
@@ -2427,6 +2427,7 @@ function calLayoutDayEvents(events) {
 }
 
 async function calRender() {
+  if (calMode !== 'mine') window.qbCalendario?.restaurarAgenda(document.getElementById('cal-list'));
   document.getElementById('cal-tab-area').className = 'cal-tab ' + (calMode === 'area' ? 'active' : '');
   document.getElementById('cal-tab-mine').className = 'cal-tab ' + (calMode === 'mine' ? 'active' : '');
   document.getElementById('cal-tab-week').className = 'cal-tab ' + (calMode === 'week' ? 'active' : '');
@@ -2508,6 +2509,12 @@ async function calLoad() {
     if (calFilters.type) meetings = meetings.filter(m => (m.meeting_type || '').toLowerCase() === calFilters.type.toLowerCase());
     calMeetings = meetings;
     calRenderList();
+    if (calMode === 'mine') {
+      const agenda = document.getElementById('cal-list');
+      window.qbNotif?.calendario().then(cal => {
+        if (calMode === 'mine') cal.organizarAgenda(agenda, calRender);
+      }).catch(() => {});
+    }
   } catch (err) {
     document.getElementById('cal-list').innerHTML = `<div class="card" style="padding:24px;text-align:center;color:var(--text-muted)">${calEsc(err.message || 'Error al cargar el calendario')}</div>`;
   }
@@ -4011,7 +4018,7 @@ if (navVisitasEl) navVisitasEl.style.display = audCanView() ? '' : 'none';
 </script>
 <!-- Estado del servidor QUBIRA (tiempo encendido y horas de Render) -->
 <script src="https://api-qubira.onrender.com/api/public/estado.js" defer></script>
-<script src="https://api-qubira.onrender.com/api/public/notificaciones.js?v=20261121" data-token="qs_token" defer></script>
+<script src="https://api-qubira.onrender.com/api/public/notificaciones.js?v=20261206agenda" data-token="qs_token" defer></script>
 <script src="https://api-qubira.onrender.com/api/public/sesion-red.js" data-token="qs_token" defer></script>
 
 <script src="./pie-modulo.js?v=2" data-token="qs_token" defer></script>
